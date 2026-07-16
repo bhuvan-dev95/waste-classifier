@@ -1,0 +1,372 @@
+c:\Users\Bhuvan Kunigiri\.gemini\antigravity\scratch\waste_classifier\index.html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoScan — AI Waste Classifier & Gamified Recycling Guide</title>
+    <meta name="description"
+        content="An interactive real-time computer vision waste classification app using a rule-based pixel analysis algorithm.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="glass-bg-decorations">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+    <div class="app-container">
+        <!-- HEADER HUD -->
+        <header class="app-header glass-panel">
+            <div class="brand">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2.5" fill="none"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                        </path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                </div>
+                <div>
+                    <h1>EcoScan</h1>
+                    <p class="tagline">Intelligent Waste Classification Engine</p>
+                </div>
+            </div>
+            <!-- Gamification Status HUD -->
+            <div class="gamification-hud">
+                <div class="hud-stat">
+                    <span class="hud-label">Scans Completed</span>
+                    <span class="hud-value" id="scan-count">0</span>
+                </div>
+                <div class="hud-divider"></div>
+                <div class="hud-level-container">
+                    <div class="hud-level-info">
+                        <span class="hud-label" id="level-title">Greenhorn Recycler</span>
+                        <span class="hud-level-badge" id="level-number">Lvl 1</span>
+                    </div>
+                    <div class="xp-bar-wrapper">
+                        <div class="xp-bar-fill" id="xp-bar-fill" style="width: 0%;"></div>
+                        <span class="xp-text" id="xp-text">0 / 100 XP</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <!-- MAIN LAYOUT GRID -->
+        <main class="main-grid">
+
+            <!-- LEFT PANEL: Capture & Input -->
+            <section class="grid-column left-column">
+                <!-- Input Source Panel -->
+                <div class="glass-panel input-card">
+                    <div class="card-header">
+                        <span class="step-num">01</span>
+                        <h2>Capture or Upload</h2>
+                    </div>
+
+                    <div class="media-container" id="media-container">
+                        <!-- Camera Viewfinder -->
+                        <video id="webcam" autoplay playsinline class="hidden"></video>
+                        <!-- Uploaded Preview -->
+                        <img id="image-preview" class="hidden" alt="Uploaded source">
+
+                        <!-- Upload Placeholder & Drop Area -->
+                        <div class="upload-placeholder" id="upload-placeholder">
+                            <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="1.5"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round" class="bounce-anim">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <p class="upload-title">Drag & Drop Image Here</p>
+                            <p class="upload-subtitle">Supports JPG, PNG, WEBP</p>
+                            <label class="custom-file-upload">
+                                <input type="file" id="file-input" accept="image/*">
+                                Choose File
+                            </label>
+                        </div>
+                    </div>
+                    <!-- Input Controls -->
+                    <div class="controls-row">
+                        <button id="btn-camera-toggle" class="btn btn-secondary">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z">
+                                </path>
+                                <circle cx="12" cy="13" r="4"></circle>
+                            </svg>
+                            Start Camera
+                        </button>
+                        <button id="btn-capture" class="btn btn-primary hidden">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            Capture
+                        </button>
+                    </div>
+                </div>
+                <!-- Quick-Test Sample Gallery -->
+                <div class="glass-panel gallery-card">
+                    <div class="card-header">
+                        <h2>Test Samples</h2>
+                        <span class="subtitle">Click a sample to classify instantly</span>
+                    </div>
+                    <div class="gallery-grid">
+                        <button class="gallery-item" data-sample="plastic">
+                            <span class="gallery-icon">🥤</span>
+                            <span class="gallery-name">Plastic Bottle</span>
+                        </button>
+                        <button class="gallery-item" data-sample="paper">
+                            <span class="gallery-icon">📰</span>
+                            <span class="gallery-name">Newspaper</span>
+                        </button>
+                        <button class="gallery-item" data-sample="glass">
+                            <span class="gallery-icon">🍷</span>
+                            <span class="gallery-name">Wine Glass</span>
+                        </button>
+                        <button class="gallery-item" data-sample="metal">
+                            <span class="gallery-icon">🥫</span>
+                            <span class="gallery-name">Soda Can</span>
+                        </button>
+                        <button class="gallery-item" data-sample="organic">
+                            <span class="gallery-icon">🍎</span>
+                            <span class="gallery-name">Apple Core</span>
+                        </button>
+                        <button class="gallery-item" data-sample="ewaste">
+                            <span class="gallery-icon">💾</span>
+                            <span class="gallery-name">Circuit Board</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+            <!-- MIDDLE PANEL: Step-by-Step Algorithm Diagnostic -->
+            <section class="grid-column middle-column">
+                <div class="glass-panel pipeline-card">
+                    <div class="card-header">
+                        <span class="step-num">02</span>
+                        <h2>Algorithm Execution Pipeline</h2>
+                    </div>
+                    <div class="pipeline-flow">
+                        <!-- Step 1: Resizing -->
+                        <div class="pipeline-step">
+                            <div class="step-title-row">
+                                <span class="step-badge">Step 1</span>
+                                <h3>Preprocessing (96×96)</h3>
+                            </div>
+                            <div class="canvas-wrapper">
+                                <canvas id="canvas-resized" width="96" height="96"></canvas>
+                                <span class="canvas-caption">96×96 Normalized Input</span>
+                            </div>
+                        </div>
+                        <!-- Step 2: Grayscale & Edges -->
+                        <div class="pipeline-step">
+                            <div class="step-title-row">
+                                <span class="step-badge">Step 2</span>
+                                <h3>Feature Extraction Grids</h3>
+                            </div>
+                            <div class="canvas-row">
+                                <div class="canvas-wrapper">
+                                    <canvas id="canvas-grayscale" width="96" height="96"></canvas>
+                                    <span class="canvas-caption">Grayscale Map</span>
+                                </div>
+                                <div class="canvas-wrapper">
+                                    <canvas id="canvas-edges" width="96" height="96"></canvas>
+                                    <span class="canvas-caption">Edge Gradient Map</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Extracted Features Panel -->
+                        <div class="features-summary">
+                            <h4>Extracted Features Vector (<code>FEATURES</code>)</h4>
+                            <div class="features-grid">
+                                <div class="feature-item">
+                                    <span class="feature-label">RGB Balance</span>
+                                    <div class="color-balance-bar">
+                                        <div id="feat-r" class="color-dot red" title="Red Channel"></div>
+                                        <div id="feat-g" class="color-dot green" title="Green Channel"></div>
+                                        <div id="feat-b" class="color-dot blue" title="Blue Channel"></div>
+                                    </div>
+                                    <span class="feature-value" id="feat-rgb-text">0, 0, 0</span>
+                                </div>
+                                <div class="feature-item">
+                                    <span class="feature-label">Brightness</span>
+                                    <div class="progress-bar-sm">
+                                        <div id="feat-brightness" class="bar-fill" style="width: 0%;"></div>
+                                    </div>
+                                    <span class="feature-value" id="feat-brightness-text">0.00</span>
+                                </div>
+                                <div class="feature-item">
+                                    <span class="feature-label">Saturation</span>
+                                    <div class="progress-bar-sm">
+                                        <div id="feat-saturation" class="bar-fill" style="width: 0%;"></div>
+                                    </div>
+                                    <span class="feature-value" id="feat-saturation-text">0.00</span>
+                                </div>
+                                <div class="feature-item">
+                                    <span class="feature-label">Edge Density</span>
+                                    <div class="progress-bar-sm">
+                                        <div id="feat-edge-density" class="bar-fill" style="width: 0%;"></div>
+                                    </div>
+                                    <span class="feature-value" id="feat-edges-text">0.00</span>
+                                </div>
+                                <div class="feature-item">
+                                    <span class="feature-label">Variance</span>
+                                    <div class="progress-bar-sm">
+                                        <div id="feat-variance" class="bar-fill" style="width: 0%;"></div>
+                                    </div>
+                                    <span class="feature-value" id="feat-variance-text">0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- RIGHT PANEL: Decision & Disposal Information -->
+            <section class="grid-column right-column">
+                <!-- Classification Result -->
+                <div class="glass-panel result-card">
+                    <div class="card-header">
+                        <span class="step-num">03</span>
+                        <h2>Classification & Output</h2>
+                    </div>
+                    <div class="result-display-wrapper" id="result-display-wrapper">
+                        <!-- Idle State -->
+                        <div id="result-idle" class="result-idle">
+                            <div class="radar-scan"></div>
+                            <p>Awaiting scan data...</p>
+                        </div>
+                        <!-- Active State -->
+                        <div id="result-active" class="result-active hidden">
+                            <div class="confidence-donut-wrapper">
+                                <svg viewBox="0 0 100 100" class="donut-svg">
+                                    <circle cx="50" cy="50" r="40" class="donut-bg"></circle>
+                                    <circle cx="50" cy="50" r="40" class="donut-fill" id="confidence-ring"
+                                        stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                                </svg>
+                                <div class="donut-inner">
+                                    <span class="confidence-pct" id="res-confidence">0%</span>
+                                    <span class="confidence-lbl">Confidence</span>
+                                </div>
+                            </div>
+                            <div class="category-heading">
+                                <span class="category-emoji" id="res-emoji">🥤</span>
+                                <h3 id="res-category">Plastic</h3>
+                            </div>
+                            <!-- Disposal Guide Details -->
+                            <div class="disposal-card" id="disposal-card">
+                                <div class="disposal-row">
+                                    <span class="disp-label">Bin Assignment:</span>
+                                    <span class="disp-value badge" id="res-bin">Yellow Bin</span>
+                                </div>
+                                <div class="disposal-row">
+                                    <span class="disp-label">Decomposition:</span>
+                                    <span class="disp-value" id="res-decompose">450 Years</span>
+                                </div>
+                                <div class="disposal-row">
+                                    <span class="disp-label">Recyclable:</span>
+                                    <span class="disp-value badge" id="res-recyclable">Yes</span>
+                                </div>
+                                <div class="disposal-row">
+                                    <span class="disp-label">Carbon Impact:</span>
+                                    <span class="disp-value" id="res-co2">6.0 kg CO2 / kg</span>
+                                </div>
+                                <div class="disposal-tip-box">
+                                    <span class="tip-title">Pro Disposal Tip:</span>
+                                    <p id="res-tip">Rinse container first and crush to save space in the bin.</p>
+                                </div>
+                            </div>
+                            <!-- XP Gained Alert -->
+                            <div class="xp-gain-alert" id="xp-gain-alert">
+                                <span class="xp-gain-number" id="res-xp-gain">+15 XP</span>
+                                <span class="xp-gain-desc">Credited to Eco Wallet</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Scores Breakdown -->
+                <div class="glass-panel scoring-card">
+                    <div class="card-header">
+                        <h2>Weighted Classification Scores</h2>
+                    </div>
+                    <div class="scores-list" id="scores-list">
+                        <!-- Plastic -->
+                        <div class="score-row-item" data-cat="Plastic">
+                            <span class="score-cat-name">Plastic</span>
+                            <div class="score-slider-track">
+                                <div class="score-slider-fill" id="score-bar-Plastic" style="width: 0%;"></div>
+                            </div>
+                            <span class="score-val" id="score-val-Plastic">0.00</span>
+                        </div>
+                        <!-- Paper -->
+                        <div class="score-row-item" data-cat="Paper">
+                            <span class="score-cat-name">Paper</span>
+                            <div class="score-slider-track">
+                                <div class="score-slider-fill" id="score-bar-Paper" style="width: 0%;"></div>
+                            </div>
+                            <span class="score-val" id="score-val-Paper">0.00</span>
+                        </div>
+                        <!-- Glass -->
+                        <div class="score-row-item" data-cat="Glass">
+                            <span class="score-cat-name">Glass</span>
+                            <div class="score-slider-track">
+                                <div class="score-slider-fill" id="score-bar-Glass" style="width: 0%;"></div>
+                            </div>
+                            <span class="score-val" id="score-val-Glass">0.00</span>
+                        </div>
+                        <!-- Metal -->
+                        <div class="score-row-item" data-cat="Metal">
+                            <span class="score-cat-name">Metal</span>
+                            <div class="score-slider-track">
+                                <div class="score-slider-fill" id="score-bar-Metal" style="width: 0%;"></div>
+                            </div>
+                            <span class="score-val" id="score-val-Metal">0.00</span>
+                        </div>
+                        <!-- Organic -->
+                        <div class="score-row-item" data-cat="Organic">
+                            <span class="score-cat-name">Organic</span>
+                            <div class="score-slider-track">
+                                <div class="score-slider-fill" id="score-bar-Organic" style="width: 0%;"></div>
+                            </div>
+                            <span class="score-val" id="score-val-Organic">0.00</span>
+                        </div>
+                        <!-- E-Waste -->
+                        <div class="score-row-item" data-cat="E-Waste">
+                            <span class="score-cat-name">E-Waste</span>
+                            <div class="score-slider-track">
+                                <div class="score-slider-fill" id="score-bar-E-Waste" style="width: 0%;"></div>
+                            </div>
+                            <span class="score-val" id="score-val-E-Waste">0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <!-- DEBUG & ALGORITHM FOOTER CONSOLE -->
+        <footer class="app-footer glass-panel">
+            <div class="debug-panel-header">
+                <h3>Execution Console Log</h3>
+                <button id="btn-clear-console" class="btn btn-sm btn-clear">Clear</button>
+            </div>
+            <div class="console-box" id="console-box">
+                <div class="console-line system">[System] EcoScan initialized. Awaiting image input...</div>
+            </div>
+        </footer>
+    </div>
+    <!-- floating xp notification template -->
+    <div class="floating-xp-container" id="floating-xp-container"></div>
+    <script src="app.js"></script>
+</body>
+
+</html>
